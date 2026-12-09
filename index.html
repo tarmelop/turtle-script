@@ -53,7 +53,10 @@ kbd{font:500 11px var(--mono);opacity:.75;margin-left:6px}
 .speed b{color:var(--ink);font-weight:500;min-width:52px}
 .work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:stretch}
 .edpane{display:flex;flex-direction:column;gap:10px;min-width:0}
-.editor{flex:1;min-height:340px;display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.editor{flex:1;min-height:340px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.edbody{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:0 0 13px 13px}
+.edbody .gutter{position:absolute;top:0;bottom:0;left:0}
+.edbody .code{position:absolute;top:0;bottom:0;left:44px;right:0}
 .gutter{flex:none;width:44px;padding:14px 0;background:var(--panel2);border-right:1px solid var(--line);color:var(--muted);font:13px/22px var(--mono);text-align:right;overflow:hidden;user-select:none}
 .gutter div{padding-right:10px;height:22px}
 .gutter .bad{color:var(--err);font-weight:600;background:var(--errSoft)}
@@ -88,14 +91,15 @@ kbd{font:500 11px var(--mono);opacity:.75;margin-left:6px}
 .foot{color:var(--muted);font-size:12.5px;margin:0}
 .foot a{color:var(--accent)}
 [hidden]{display:none!important}
-.filebar{display:flex;align-items:center;gap:8px;min-width:0}
-.filebar input[type=text]{font:600 15px var(--display);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 12px;flex:1 1 auto;max-width:280px;min-width:0;width:100%}
+.filebar{display:flex;align-items:center;gap:8px;min-width:0;flex:none;padding:8px 10px;background:var(--panel2);border-bottom:1px solid var(--line);border-radius:13px 13px 0 0}
+.filebar button{min-height:36px}
+.filebar input[type=text]{font:600 15px var(--display);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:36px;padding:0 12px;flex:1 1 auto;max-width:280px;min-width:0;width:100%}
 .filebar input[type=text]:hover{border-color:var(--accent)}
 .dirty{width:9px;height:9px;border-radius:50%;background:var(--syNum);flex:none}
 button.save{border-color:var(--accent);color:var(--accent);font-weight:600;flex:none}
-button.more{flex:none;width:40px;padding:0;display:grid;place-items:center;color:var(--muted)}
+button.more{flex:none;width:36px;padding:0;display:grid;place-items:center;color:var(--muted)}
 button.more[aria-expanded="true"]{color:var(--ink);border-color:var(--accent)}
-.keyhint{font:12px var(--mono);color:var(--muted);margin-left:auto;flex:none}
+.keyhint{font:12px var(--mono);color:var(--muted);margin-left:auto;padding-right:4px;flex:none}
 .menuwrap{position:relative;flex:none}
 .menu{position:absolute;top:calc(100% + 6px);right:0;z-index:20;width:min(300px,calc(100vw - 32px));max-height:min(420px,70vh);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 36px -14px rgba(0,0,0,.4);padding:6px;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
 .mact{border-color:transparent;background:transparent;text-align:left;min-height:36px;font-weight:400}
@@ -117,7 +121,7 @@ button.more[aria-expanded="true"]{color:var(--ink);border-color:var(--accent)}
 @media (max-width:900px){
   .work{grid-template-columns:minmax(0,1fr)}
   .stpane{order:-1}
-  .editor{min-height:300px;flex:none;height:46vh}
+  .editor{min-height:340px;flex:none;height:52vh}
 }
 @media (max-width:600px){
   .code pre,.code textarea{font-size:16px;line-height:24px}
@@ -146,6 +150,7 @@ button.more[aria-expanded="true"]{color:var(--ink);border-color:var(--accent)}
 
   <main class="work">
     <section class="edpane" aria-label="Code">
+      <div class="editor">
       <div class="filebar">
         <input id="pname" type="text" value="Untitled" maxlength="60" aria-label="Program name" spellcheck="false">
         <span id="dirty" class="dirty" title="Not saved yet" hidden></span>
@@ -168,13 +173,14 @@ button.more[aria-expanded="true"]{color:var(--ink);border-color:var(--accent)}
         <span class="keyhint" id="keyhint">⌘S</span>
         <input type="file" id="fileIn" accept=".txt,.turtle,.logo,text/plain" hidden>
       </div>
-      <div class="editor">
+      <div class="edbody">
         <div class="gutter" id="gutter"></div>
         <div class="code">
           <div class="errline" id="errline" hidden></div>
           <pre id="hl" aria-hidden="true"></pre>
           <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Program"></textarea>
         </div>
+      </div>
       </div>
       <div class="console" id="console" aria-live="polite"></div>
     </section>
