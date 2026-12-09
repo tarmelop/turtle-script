@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Turtle Script</title>
+<meta name="claude:search" content="A text-based turtle graphics studio in the spirit of block-based TurtleArt: type short Logo-style programs and watch a turtle draw them on a canvas. Includes animated drawing with a speed control, actions with inputs, boxes, loops, fills, colors and shades, plus clickable reference and example programs such as flowers, spirals, trees and a mouse painter.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/*
+VOICE: a friendly workbench for drawing with code; calm chrome, the art is loud.
+IDEA: a sketchbook page beside a code notebook, like TurtleArt with the blocks turned into words.
+PICTURE: the live canvas with the turtle drawing, big, right beside the editor.
+COLOUR and TYPE: sea-turtle teal accent on cool paper; Lexend titles, Inter UI, JetBrains Mono code.
+LAYOUT: toolbar, then editor | canvas side by side (canvas first on phones), reference cards below.
+*/
+:root{
+  --bg:#E8EEEC; --panel:#FFFFFF; --panel2:#F3F7F6; --ink:#14221F; --muted:#56696A; --line:#CFDCD9;
+  --accent:#0E7C66; --accentInk:#FFFFFF; --accentSoft:#D5EDE6; --err:#B8321D; --errSoft:#FBE3DE;
+  --syCmd:#1F5FA6; --syCtl:#8B3A9E; --syNum:#B0520A; --syVar:#0E7C66; --syStr:#8E6A00; --syCom:#7D8F8F; --syProc:#B42F64;
+  --display:"Lexend", "Inter", system-ui, sans-serif; --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E1615; --panel:#152120; --panel2:#1A2826; --ink:#E3EEEB; --muted:#93A8A5; --line:#273836;
+  --accent:#3CC4A2; --accentInk:#05140F; --accentSoft:#173A33; --err:#FF8169; --errSoft:#3A1C17;
+  --syCmd:#7FB4F2; --syCtl:#D49AE6; --syNum:#F3A863; --syVar:#3CC4A2; --syStr:#E2C46A; --syCom:#677C79; --syProc:#F28DB6;
+  color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0E1615; --panel:#152120; --panel2:#1A2826; --ink:#E3EEEB; --muted:#93A8A5; --line:#273836;
+  --accent:#3CC4A2; --accentInk:#05140F; --accentSoft:#173A33; --err:#FF8169; --errSoft:#3A1C17;
+  --syCmd:#7FB4F2; --syCtl:#D49AE6; --syNum:#F3A863; --syVar:#3CC4A2; --syStr:#E2C46A; --syCom:#677C79; --syProc:#F28DB6;
+  color-scheme:dark }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);overflow-x:clip}
+.wrap{max-width:1400px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:grid;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{font:600 26px/1.05 var(--display);margin:0;letter-spacing:-.01em}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+button,select{font:500 14px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 14px;cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accentInk);border-color:var(--accent);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+kbd{font:500 11px var(--mono);opacity:.75;margin-left:6px}
+.speed{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 12px}
+.speed input{width:90px;accent-color:var(--accent)}
+.speed b{color:var(--ink);font-weight:500;min-width:52px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:stretch}
+.edpane{display:flex;flex-direction:column;gap:10px;min-width:0}
+.editor{flex:1;min-height:340px;display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.gutter{flex:none;width:44px;padding:14px 0;background:var(--panel2);border-right:1px solid var(--line);color:var(--muted);font:13px/22px var(--mono);text-align:right;overflow:hidden;user-select:none}
+.gutter div{padding-right:10px;height:22px}
+.gutter .bad{color:var(--err);font-weight:600;background:var(--errSoft)}
+.code{position:relative;flex:1;min-width:0}
+.code pre,.code textarea{position:absolute;inset:0;margin:0;padding:14px 16px;border:0;font:14px/22px var(--mono);font-variant-ligatures:none;white-space:pre;tab-size:2;overflow:auto;letter-spacing:0}
+.code pre{pointer-events:none;color:var(--ink);overflow:hidden}
+.code textarea{background:transparent;color:transparent;caret-color:var(--ink);resize:none;outline:none;z-index:1}
+.code textarea::selection{background:color-mix(in srgb, var(--accent) 28%, transparent)}
+.errline{position:absolute;left:0;right:0;height:22px;background:var(--errSoft);pointer-events:none}
+.t-cmd{color:var(--syCmd)}.t-ctl{color:var(--syCtl);font-weight:500}.t-num{color:var(--syNum)}.t-var{color:var(--syVar)}.t-str{color:var(--syStr)}.t-com{color:var(--syCom);font-style:italic}.t-proc{color:var(--syProc)}.t-br{color:var(--muted)}
+.console{height:112px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font:13px/1.55 var(--mono)}
+.console .hint{color:var(--muted)}
+.console .err{color:var(--err)}
+.console .ok{color:var(--accent)}
+.stpane{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stage{position:relative;width:100%;aspect-ratio:4/3;max-width:100%;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff;touch-action:none;box-shadow:0 1px 0 var(--line), 0 12px 30px -18px rgba(10,40,35,.35)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.status{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font:12.5px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
+.ref{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px clamp(14px,2vw,24px) 22px}
+.ref h2{font:600 19px/1.1 var(--display);margin:0 0 4px}
+.ref > p{margin:0 0 16px;color:var(--muted);font-size:13.5px}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px 24px}
+.group h3{font:600 14px var(--display);margin:0 0 8px}
+.group ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.group li{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.chip{font:13px var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:3px 8px;min-height:0;color:var(--syCmd);cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:var(--accent)}
+.group li span{color:var(--muted);font-size:12.5px}
+.wheel{height:16px;border-radius:6px;margin:4px 0 2px;border:1px solid var(--line)}
+.ticks{display:flex;justify-content:space-between;font:11.5px var(--mono);color:var(--muted)}
+.foot{color:var(--muted);font-size:12.5px;margin:0}
+.foot a{color:var(--accent)}
+@media (max-width:900px){
+  .work{grid-template-columns:minmax(0,1fr)}
+  .stpane{order:-1}
+  .editor{min-height:300px;flex:none;height:46vh}
+}
+@media (max-width:600px){
+  .code pre,.code textarea{font-size:16px;line-height:24px}
+  .gutter{font-size:13px;line-height:24px}.gutter div{height:24px}.errline{height:24px}
+  .speed input{width:70px}
+  kbd{display:none}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="7" r="4.5" fill="var(--accent)"/><ellipse cx="9" cy="14" rx="3.5" ry="2.5" fill="var(--accent)"/><ellipse cx="31" cy="14" rx="3.5" ry="2.5" fill="var(--accent)"/><ellipse cx="9" cy="28" rx="3.5" ry="2.5" fill="var(--accent)"/><ellipse cx="31" cy="28" rx="3.5" ry="2.5" fill="var(--accent)"/><ellipse cx="20" cy="21" rx="10" ry="12" fill="var(--panel)" stroke="var(--accent)" stroke-width="3"/><path d="M20 12v18M12 21h16" stroke="var(--accent)" stroke-width="1.6"/></svg>
+      <div><h1>Turtle Script</h1><p>TurtleArt-style drawing, written as text instead of snapped together as blocks.</p></div>
+    </div>
+    <div class="controls">
+      <button id="run" class="primary" title="Run (Ctrl or Cmd + Enter)">Run<kbd>⌘↵</kbd></button>
+      <button id="stop" disabled>Stop</button>
+      <button id="cleanBtn" title="Wipe the canvas and send the turtle home">Clean</button>
+      <label class="speed" for="speed">Speed <input type="range" id="speed" min="1" max="5" step="1" value="4"><b id="speedName">Fast</b></label>
+      <select id="examples" aria-label="Load an example"></select>
+    </div>
+  </header>
+
+  <main class="work">
+    <section class="edpane" aria-label="Code">
+      <div class="editor">
+        <div class="gutter" id="gutter"></div>
+        <div class="code">
+          <div class="errline" id="errline" hidden></div>
+          <pre id="hl" aria-hidden="true"></pre>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Program"></textarea>
+        </div>
+      </div>
+      <div class="console" id="console" aria-live="polite"></div>
+    </section>
+    <section class="stpane" aria-label="Canvas">
+      <div class="stage" id="stage"><canvas id="art"></canvas><canvas id="over"></canvas></div>
+      <div class="status"><span id="coords">mouse x 0 · y 0</span><span id="tstate"></span></div>
+    </section>
+  </main>
+
+  <section class="ref">
+    <h2>Words the turtle knows</h2>
+    <p>Click any word to put it in your program. The canvas is 800 × 600 with 0 0 in the middle; y goes up, heading 0 points up and turns clockwise. Comments start with ; or //.</p>
+    <div class="groups" id="groups"></div>
+  </section>
+  <p class="foot">Inspired by <a href="https://www.playfulinvention.com/webturtleart/" target="_blank" rel="noopener">Web TurtleArt</a>. Your program is kept in this browser between visits.</p>
+</div>
+
+<script>
+{
+/* ---------- examples ---------- */
+const EXAMPLES = [
+ ["Flower", `; Welcome! Change a number and press Run (Ctrl/Cmd + Enter).
+; A petal is two arcs that meet. Spin 36 of them.
+
+to petal :size
+  repeat 2 [ arc 60 :size  rt 120 ]
+end
+
+clean
+fillscreen 70 12
+setpensize 2
+repeat 36 [
+  setcolor repcount * 2.8
+  setshade 40 + 20 * (repcount % 2)
+  startfill
+  petal 180
+  endfill
+  rt 10
+]
+
+; the middle
+pu setxy -22 0 seth 0 pd
+setcolor yellow setshade 55
+startfill arc 360 22 endfill
+hideturtle`],
+ ["Squiral", `; Turn a little more than 90 degrees, go a little further each time.
+clean
+fillscreen 0 0
+setpensize 2
+repeat 200 [
+  setcolor repcount / 2
+  fd repcount * 2
+  rt 91
+]`],
+ ["Polygons", `; An action with two inputs, used ten times.
+to polygon :sides :size
+  repeat :sides [ fd :size  rt 360 / :sides ]
+end
+
+clean
+setpensize 3
+pu setxy -30 -220 pd
+for "n 3 12 [
+  setcolor :n * 8
+  polygon :n 60
+]`],
+ ["Tree", `; An action that uses itself: each branch grows two smaller branches.
+to tree :len
+  if :len < 8 [ stop ]
+  setcolor 40 - :len / 5
+  setshade 25 + (130 - :len) / 4
+  setpensize :len / 9
+  fd :len
+  lt 25 tree :len * 0.72
+  rt 50 tree :len * 0.72
+  lt 25
+  pu bk :len pd
+end
+
+clean
+fillscreen 55 92
+pu setxy 0 -280 pd
+tree 130
+hideturtle`],
+ ["Starry night", `; random picks a number between two numbers.
+clean
+fillscreen 70 12
+repeat 70 [
+  pu setxy random -390 390 random -290 290 pd
+  setcolor random 10 25
+  setshade random 55 90
+  star random 6 34
+]
+
+to star :s
+  startfill
+  repeat 5 [ fd :s  rt 144 ]
+  endfill
+end`],
+ ["Sunburst", `; wait pauses, in seconds.
+clean
+fillscreen 55 85
+setpensize 6
+setcolor orange
+repeat 24 [
+  pu home seth repcount * 15 fd 60 pd
+  fd 40 + random 0 70
+  wait 0.05
+]
+pu setxy -55 0 seth 0 pd
+setcolor yellow
+startfill arc 360 55 endfill
+hideturtle`],
+ ["Mouse painter", `; Hold the mouse button down over the canvas to paint.
+; forever keeps going until you press Stop.
+clean
+fillscreen 0 8
+setpensize 10
+make "c 0
+forever [
+  ifelse mousedown [ pendown ] [ penup ]
+  setcolor :c
+  setxy mousex mousey
+  make "c :c + 0.4
+]`],
+ ["Score card", `; output sends a value back. word joins text.
+to double :n
+  output :n * 2
+end
+
+clean
+setfontsize 30
+make "x 1
+pu setxy -300 220 seth 90
+repeat 8 [
+  setcolor repcount * 11
+  label word [x = ] :x
+  print :x
+  make "x double :x
+  rt 90 fd 50 lt 90
+]`]
+];
+
+/* ---------- colors ---------- */
+const HUE = [0,30,58,90,140,180,205,230,270,310,360];
+function hsl2rgb(h,s,l){ s/=100;l/=100; const k=n=>(n+h/30)%12, a=s*Math.min(l,1-l);
+  const f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1))); return [f(0)*255,f(8)*255,f(4)*255]; }
+function rgbFor(color,shade){
+  let c=((color%100)+100)%100; const i=Math.floor(c/10), t=(c-i*10)/10;
+  const h=HUE[i]+(HUE[i+1]-HUE[i])*t; let [r,g,b]=hsl2rgb(h%360,100,50);
+  const s=Math.max(0,Math.min(100,shade));
+  if(s<50){ const m=s/50; r*=m; g*=m; b*=m; } else { const m=(s-50)/50; r+=(255-r)*m; g+=(255-g)*m; b+=(255-b)*m; }
+  return `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
+}
+
+/* ---------- canvas + turtle ---------- */
+const W=800,H=600;
+const art=document.getElementById('art'), over=document.getElementById('over'), stage=document.getElementById('stage');
+const dpr=Math.min(2,window.devicePixelRatio||1);
+for(const c of [art,over]){ c.width=W*dpr; c.height=H*dpr; }
+const A=art.getContext('2d'), O=over.getContext('2d');
+A.setTransform(dpr,0,0,dpr,0,0); O.setTransform(dpr,0,0,dpr,0,0);
+A.lineCap='round'; A.lineJoin='round';
+const T={};
+const sx=x=>W/2+x, sy=y=>H/2-y;
+function resetTurtle(){ Object.assign(T,{x:0,y:0,h:0,pen:true,color:0,shade:50,size:4,visible:true,font:24,filling:null}); }
+function cleanCanvas(css){ A.save(); A.setTransform(1,0,0,1,0,0); A.fillStyle=css; A.fillRect(0,0,art.width,art.height); A.restore(); }
+const penCss=()=>rgbFor(T.color,T.shade);
+function stroke(x0,y0,x1,y1,css,size){ A.strokeStyle=css; A.lineWidth=size; A.beginPath(); A.moveTo(sx(x0),sy(y0)); A.lineTo(sx(x1),sy(y1)); A.stroke(); }
+function moveTo(x,y){
+  if(T.pen && T.size>0){ const css=penCss(); stroke(T.x,T.y,x,y,css,T.size); if(T.filling) T.filling.segs.push([T.x,T.y,x,y,css,T.size]); }
+  T.x=x; T.y=y; if(T.filling) T.filling.pts.push([x,y]);
+}
+const r6=v=>Math.round(v*1e6)/1e6;
+const norm=h=>((h%360)+360)%360;
+let lastStatus=0;
+function drawTurtle(){
+  O.clearRect(0,0,W,H);
+  if(T.visible){
+    O.save(); O.translate(sx(T.x),sy(T.y)); O.rotate(T.h*Math.PI/180);
+    O.fillStyle='#2F8F62'; O.strokeStyle='#123B2A'; O.lineWidth=1.5;
+    for(const [lx,ly] of [[-10,-8],[10,-8],[-10,9],[10,9]]){ O.beginPath(); O.ellipse(lx,ly,4,3,0,0,7); O.fill(); O.stroke(); }
+    O.beginPath(); O.moveTo(-3,13); O.lineTo(0,19); O.lineTo(3,13); O.fill();
+    O.beginPath(); O.arc(0,-16,5,0,7); O.fill(); O.stroke();
+    O.beginPath(); O.ellipse(0,0,10,13,0,0,7); O.fillStyle=penCss(); O.fill();
+    O.lineWidth=2; O.setLineDash(T.pen?[]:[3,3]); O.stroke(); O.setLineDash([]);
+    O.restore();
+  }
+  const now=performance.now(); if(now-lastStatus>80){ lastStatus=now; showStatus(); }
+}
+const tstate=document.getElementById('tstate');
+function showStatus(){
+  tstate.innerHTML=`<span class="sw" style="background:${penCss()}"></span>x ${Math.round(T.x)} · y ${Math.round(T.y)} · heading ${Math.round(T.h)} · color ${r6(T.color).toFixed(0)} · shade ${Math.round(T.shade)} · pen ${T.pen?'down':'up'}`;
+}
+
+/* mouse */
+const mouse={x:0,y:0,down:false};
+const coordsEl=document.getElementById('coords');
+function trackPointer(e){ const r=stage.getBoundingClientRect(); mouse.x=Math.round((e.clientX-r.left)/r.width*W-W/2); mouse.y=Math.round(H/2-(e.clientY-r.top)/r.height*H); coordsEl.textContent=`mouse x ${mouse.x} · y ${mouse.y}`; }
+stage.addEventListener('pointermove',trackPointer);
+stage.addEventListener('pointerdown',e=>{ trackPointer(e); mouse.down=true; try{stage.setPointerCapture(e.pointerId)}catch(_){} });
+addEventListener('pointerup',()=>{mouse.down=false});
+stage.addEventListener('pointercancel',()=>{mouse.down=false});
+
+/* ---------- pacing ---------- */
+const SPEEDS=[null,{px:160,deg:300,name:'Crawl'},{px:600,deg:1000,name:'Walk'},{per:1,name:'Steady'},{per:12,name:'Fast'},{per:0,name:'Instant'}];
+let speed=4, forceInstant=false, aborted=false, budget=performance.now(), ops=0;
+const ABORT={abort:1}, STOP={stop:1};
+class Output{constructor(v){this.v=v}}
+class LogoError extends Error{constructor(m,line){super(m);this.line=line}}
+const sp=()=>forceInstant?SPEEDS[5]:SPEEDS[speed];
+function frame(){ return new Promise(res=>{ let done=false; const fin=()=>{ if(done)return; done=true; budget=performance.now(); res(); }; requestAnimationFrame(fin); setTimeout(fin,100); }); }
+async function tick(){
+  if(aborted) throw ABORT;
+  const s=sp(); ops++;
+  if(s.px||s.per===1||(s.per>1&&ops>=s.per)){ ops=0; drawTurtle(); await frame(); }
+  else if(!s.per && performance.now()-budget>12){ drawTurtle(); await frame(); }
+  if(aborted) throw ABORT;
+}
+async function loopTick(){ if(aborted) throw ABORT; if(performance.now()-budget>12){ drawTurtle(); await frame(); } }
+async function sleep(ms){ const end=performance.now()+ms; while(performance.now()<end){ if(aborted) throw ABORT; drawTurtle(); await new Promise(r=>setTimeout(r,Math.max(0,Math.min(40,end-performance.now())))); } budget=performance.now(); }
+
+async function travel(tx,ty){
+  const s=sp();
+  if(s.px){ const x0=T.x,y0=T.y,d=Math.hypot(tx-x0,ty-y0); const n=Math.max(1,Math.ceil(d/s.px*60));
+    for(let i=1;i<=n;i++){ moveTo(x0+(tx-x0)*i/n, y0+(ty-y0)*i/n); if(i<n){ drawTurtle(); await frame(); if(aborted) throw ABORT; } } }
+  else moveTo(tx,ty);
+  await tick();
+}
+async function forward(d){ const r=T.h*Math.PI/180; await travel(T.x+d*Math.sin(r), T.y+d*Math.cos(r)); }
+async function turnBy(a){
+  const s=sp();
+  if(s.deg){ const h0=T.h, n=Math.max(1,Math.ceil(Math.abs(a)/s.deg*60)); for(let i=1;i<n;i++){ T.h=h0+a*i/n; drawTurtle(); await frame(); if(aborted) throw ABORT; } T.h=h0; }
+  T.h=norm(T.h+a); await tick();
+}
+async function arc(a,r){
+  const n=Math.max(1,Math.ceil(Math.abs(a)/4)), st=a/n, chord=2*r*Math.sin(Math.abs(st)*Math.PI/360), s=sp();
+  const perFrame = s.px ? (s.px>300?3:1) : 0;
+  for(let i=1;i<=n;i++){
+    T.h+=st/2; const rad=T.h*Math.PI/180; moveTo(T.x+chord*Math.sin(rad), T.y+chord*Math.cos(rad)); T.h+=st/2;
+    if(perFrame && i%perFrame===0 && i<n){ drawTurtle(); await frame(); if(aborted) throw ABORT; }
+  }
+  T.h=norm(T.h); await tick();
+}
+
+/* ---------- values ---------- */
+function fmt(v){ if(typeof v==='number') return String(r6(v)); if(typeof v==='boolean') return v?'true':'false'; return String(v); }
+function N(v,line,who){
+  if(typeof v==='number'&&isFinite(v)) return v;
+  if(typeof v==='string'&&v.trim()!==''&&isFinite(Number(v))) return Number(v);
+  throw new LogoError(`${who} needs a number, but got "${fmt(v)}".`,line);
+}
+function truthy(v,line,who){
+  if(typeof v==='boolean') return v;
+  if(typeof v==='number') return v!==0;
+  if(typeof v==='string'){ const s=v.toLowerCase(); if(s==='true')return true; if(s==='false')return false; }
+  throw new LogoError(`${who} needs a yes/no question, like :size > 5. It got "${fmt(v)}".`,line);
+}
+function same(a,b){ const na=Number(a), nb=Number(b); if(a!==''&&b!==''&&typeof a!=='boolean'&&typeof b!=='boolean'&&isFinite(na)&&isFinite(nb)) return Math.abs(na-nb)<1e-9; return fmt(a).toLowerCase()===fmt(b).toLowerCase(); }
+function binop(op,a,b,line){
+  if(op==='='){ return same(a,b); } if(op==='<>'||op==='!='){ return !same(a,b); }
+  const x=N(a,line,op), y=N(b,line,op);
+  switch(op){
+    case '+':return x+y; case '-':return x-y; case '*':return x*y;
+    case '/': if(y===0) throw new LogoError("Can't divide by zero.",line); return x/y;
+    case '%': if(y===0) throw new LogoError("Can't take the remainder after dividing by zero.",line); return ((x%y)+y)%y;
+    case '<':return x<y; case '>':return x>y; case '<=':return x<=y; case '>=':return x>=y;
+  }
+}
+
+/* ---------- built-in words ---------- */
+const CMDS={}, REPS={};
+const ALIAS={fd:'forward',bk:'back',rt:'right',lt:'left',pu:'penup',pd:'pendown',seth:'setheading',cs:'clean',clear:'clean',clearscreen:'clean',ht:'hideturtle',st:'showturtle',setc:'setcolor',setpc:'setcolor',setwidth:'setpensize',show:'print',sqr:'sqrt'};
+const CONTROL=new Set(['repeat','forever','if','ifelse','while','for','make','output','op','stop','to','end']);
+const canon=w=>ALIAS[w]||w;
+const cmd=(name,n,f)=>{CMDS[name]={n,f}}, rep=(name,n,f)=>{REPS[name]={n,f}};
+const consoleEl=document.getElementById('console');
+function log(text,cls){ const d=document.createElement('div'); if(cls) d.className=cls; d.textContent=text; consoleEl.appendChild(d); while(consoleEl.childNodes.length>400) consoleEl.firstChild.remove(); consoleEl.scrollTop=consoleEl.scrollHeight; }
+
+cmd('forward',1,async([d],l,w)=>forward(N(d,l,w)));
+cmd('back',1,async([d],l,w)=>forward(-N(d,l,w)));
+cmd('right',1,async([a],l,w)=>turnBy(N(a,l,w)));
+cmd('left',1,async([a],l,w)=>turnBy(-N(a,l,w)));
+cmd('setheading',1,async([a],l,w)=>{ T.h=norm(N(a,l,w)); await tick(); });
+cmd('setxy',2,async([x,y],l,w)=>travel(N(x,l,w),N(y,l,w)));
+cmd('setx',1,async([x],l,w)=>travel(N(x,l,w),T.y));
+cmd('sety',1,async([y],l,w)=>travel(T.x,N(y,l,w)));
+cmd('home',0,async()=>{ await travel(0,0); T.h=0; });
+cmd('arc',2,async([a,r],l,w)=>arc(N(a,l,w),N(r,l,w)));
+cmd('clean',0,async()=>{ resetTurtle(); cleanCanvas('#ffffff'); await tick(); });
+cmd('penup',0,async()=>{T.pen=false});
+cmd('pendown',0,async()=>{T.pen=true});
+cmd('setpensize',1,async([s],l,w)=>{ s=N(s,l,w); if(s<0) throw new LogoError(`${w} can't be negative.`,l); T.size=s; });
+cmd('setcolor',1,async([c],l,w)=>{ T.color=N(c,l,w); });
+cmd('setshade',1,async([s],l,w)=>{ T.shade=Math.max(0,Math.min(100,N(s,l,w))); });
+cmd('fillscreen',2,async([c,s],l,w)=>{ cleanCanvas(rgbFor(N(c,l,w),N(s,l,w))); T.filling=null; await tick(); });
+cmd('startfill',0,async()=>{ T.filling={pts:[[T.x,T.y]],segs:[]}; });
+cmd('endfill',0,async(_,l)=>{
+  const f=T.filling; if(!f) throw new LogoError('endfill needs a startfill before it.',l);
+  T.filling=null;
+  if(f.pts.length>2){ A.fillStyle=penCss(); A.beginPath(); f.pts.forEach(([x,y],i)=>i?A.lineTo(sx(x),sy(y)):A.moveTo(sx(x),sy(y))); A.closePath(); A.fill(); for(const s of f.segs) stroke(...s); }
+  await tick();
+});
+cmd('wait',1,async([s],l,w)=>{ s=N(s,l,w); if(forceInstant) return; await sleep(Math.max(0,s)*1000); });
+cmd('print',1,async([v])=>log(fmt(v)));
+cmd('label',1,async([v])=>{ A.save(); A.fillStyle=penCss(); A.font=`500 ${T.font}px Inter, system-ui, sans-serif`; A.textBaseline='middle'; A.fillText(fmt(v),sx(T.x),sy(T.y)); A.restore(); await tick(); });
+cmd('setfontsize',1,async([s],l,w)=>{ T.font=Math.max(1,N(s,l,w)); });
+cmd('hideturtle',0,async()=>{T.visible=false});
+cmd('showturtle',0,async()=>{T.visible=true});
+
+let repStack=[];
+const deg=Math.PI/180;
+rep('xcor',0,()=>r6(T.x)); rep('ycor',0,()=>r6(T.y)); rep('heading',0,()=>r6(T.h));
+rep('color',0,()=>T.color); rep('shade',0,()=>T.shade); rep('pensize',0,()=>T.size);
+rep('repcount',0,(a,l)=>{ if(!repStack.length) throw new LogoError('repcount only works inside repeat or forever.',l); return repStack[repStack.length-1]; });
+rep('random',2,([a,b],l,w)=>{ a=N(a,l,w); b=N(b,l,w); const lo=Math.min(a,b), hi=Math.max(a,b); return Number.isInteger(lo)&&Number.isInteger(hi) ? lo+Math.floor(Math.random()*(hi-lo+1)) : lo+Math.random()*(hi-lo); });
+rep('sqrt',1,([a],l,w)=>{ a=N(a,l,w); if(a<0) throw new LogoError(`${w} can't take a negative number.`,l); return Math.sqrt(a); });
+rep('abs',1,([a],l,w)=>Math.abs(N(a,l,w)));
+rep('round',1,([a],l,w)=>Math.round(N(a,l,w)));
+rep('int',1,([a],l,w)=>Math.trunc(N(a,l,w)));
+rep('sin',1,([a],l,w)=>r6(Math.sin(N(a,l,w)*deg)));
+rep('cos',1,([a],l,w)=>r6(Math.cos(N(a,l,w)*deg)));
+rep('tan',1,([a],l,w)=>r6(Math.tan(N(a,l,w)*deg)));
+rep('atan',1,([a],l,w)=>Math.atan(N(a,l,w))/deg);
+rep('pow',2,([a,b],l,w)=>Math.pow(N(a,l,w),N(b,l,w)));
+rep('min',2,([a,b],l,w)=>Math.min(N(a,l,w),N(b,l,w)));
+rep('max',2,([a,b],l,w)=>Math.max(N(a,l,w),N(b,l,w)));
+rep('pi',0,()=>Math.PI);
+rep('mousex',0,()=>mouse.x); rep('mousey',0,()=>mouse.y); rep('mousedown',0,()=>mouse.down);
+rep('and',2,([a,b],l,w)=>truthy(a,l,w)&&truthy(b,l,w));
+rep('or',2,([a,b],l,w)=>truthy(a,l,w)||truthy(b,l,w));
+rep('not',1,([a],l,w)=>!truthy(a,l,w));
+rep('word',2,([a,b])=>fmt(a)+fmt(b));
+const COLORS={red:0,orange:10,yellow:20,green:35,cyan:50,blue:70,purple:80,pink:90};
+for(const [k,v] of Object.entries(COLORS)) rep(k,0,()=>v);
+
+/* ---------- tokenizer ---------- */
+const ws=c=>c===' '||c==='\t'||c==='\r'||c==='\n';
+const wordCh=c=>/[A-Za-z0-9_.?!]/.test(c);
+function tokenize(src){
+  const toks=[]; let i=0,line=1; const n=src.length;
+  while(i<n){
+    const c=src[i];
+    if(c==='\n'){line++;i++;continue}
+    if(ws(c)){i++;continue}
+    if(c===';'||c==='#'||(c==='/'&&src[i+1]==='/')){ while(i<n&&src[i]!=='\n') i++; continue; }
+    const pos=i;
+    if('[]()'.includes(c)){ toks.push({k:c,v:c,line,pos}); i++; continue; }
+    if(/[0-9]/.test(c)||(c==='.'&&/[0-9]/.test(src[i+1]||''))){
+      let j=i; while(j<n&&/[0-9.]/.test(src[j])) j++;
+      if(j<n&&/[A-Za-z_]/.test(src[j])){ while(j<n&&wordCh(src[j])) j++; toks.push({k:'bad',v:src.slice(i,j),line,pos}); i=j; continue; }
+      const text=src.slice(i,j), v=Number(text);
+      toks.push(isNaN(v)?{k:'bad',v:text,line,pos}:{k:'num',v,line,pos}); i=j; continue;
+    }
+    if(c===':'){ let j=i+1; while(j<n&&wordCh(src[j])) j++; toks.push(j===i+1?{k:'bad',v:':',line,pos}:{k:'var',v:src.slice(i+1,j).toLowerCase(),line,pos}); i=j; continue; }
+    if(c==='"'){ let j=i+1; while(j<n&&!ws(src[j])&&!'[]()'.includes(src[j])) j++; toks.push({k:'str',v:src.slice(i+1,j),line,pos}); i=j; continue; }
+    if(c==='<'||c==='>'||c==='!'){ const two=src.slice(i,i+2); if(['<=','>=','<>','!='].includes(two)){ toks.push({k:'op',v:two,line,pos}); i+=2; continue; } if(c==='!'){ toks.push({k:'bad',v:c,line,pos}); i++; continue; } toks.push({k:'op',v:c,line,pos}); i++; continue; }
+    if('+*/%='.includes(c)){ toks.push({k:'op',v:c,line,pos}); i++; continue; }
+    if(c==='-'){ const prev=i===0?' ':src[i-1], nx=src[i+1]||' '; const unary=(ws(prev)||'[('.includes(prev))&&!ws(nx); toks.push({k:unary?'neg':'op',v:'-',line,pos}); i++; continue; }
+    if(/[A-Za-z_]/.test(c)){ let j=i; while(j<n&&wordCh(src[j])) j++; toks.push({k:'word',v:src.slice(i,j),line,pos}); i=j; continue; }
+    toks.push({k:'bad',v:c,line,pos}); i++;
+  }
+  toks.push({k:'eof',v:'end of program',line,pos:n});
+  return toks;
+}
+
+/* ---------- parser ---------- */
+function lev(a,b){ const d=Array.from({length:a.length+1},(_,i)=>[i]); for(let j=1;j<=b.length;j++) d[0][j]=j; for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[a.length][b.length]; }
+function suggest(w,procs){ const all=[...Object.keys(CMDS),...Object.keys(REPS),...Object.keys(ALIAS),...CONTROL,...Object.keys(procs)]; let best=null,bd=3; for(const k of all){ const d=lev(w,k); if(d<bd){bd=d;best=k} } return best&&bd<=Math.max(1,Math.floor(w.length/3))?` Did you mean "${best}"?`:''; }
+function parse(src){
+  const toks=tokenize(src), procs={}; let p=0;
+  for(let i=0;i<toks.length;i++){
+    const t=toks[i];
+    if(t.k==='word'&&t.v.toLowerCase()==='to'){
+      const nm=toks[i+1];
+      if(!nm||nm.k!=='word') throw new LogoError('"to" needs a name for the new action, like: to square :size',t.line);
+      const name=nm.v.toLowerCase();
+      if(CMDS[canon(name)]||REPS[canon(name)]||CONTROL.has(name)) throw new LogoError(`"${nm.v}" is already a built-in word. Pick another name for your action.`,nm.line);
+      if(procs[name]) throw new LogoError(`The action "${nm.v}" is defined twice.`,nm.line);
+      const params=[]; let j=i+2; while(toks[j].k==='var'&&toks[j].line===nm.line){ params.push(toks[j].v); j++; }
+      procs[name]={name:nm.v,params,body:[],line:t.line};
+    }
+  }
+  const peek=()=>toks[p], next=()=>toks[p++];
+  const isWord=(t,w)=>t.k==='word'&&t.v.toLowerCase()===w;
+  const startsStmt=t=>t.k==='word'&&(CMDS[canon(t.v.toLowerCase())]||CONTROL.has(t.v.toLowerCase()));
+  const show=t=>t.k==='eof'?'the end of the program':`"${t.k==='str'?'"'+t.v:t.k==='var'?':'+t.v:t.v}"`;
+  function block(who,line){
+    const open=next();
+    if(open.k!=='[') throw new LogoError(`${who} needs a block in [ square brackets ] here, but found ${show(open)}.`,open.k==='eof'?line:open.line);
+    const body=[];
+    while(peek().k!==']'){ if(peek().k==='eof') throw new LogoError('This [ is never closed with ].',open.line); body.push(statement()); }
+    next(); return body;
+  }
+  function args(n,raw,line){
+    const a=[];
+    for(let i=0;i<n;i++){ const t=peek(); if(t.k==='eof'||t.k===']'||startsStmt(t)) throw new LogoError(`${raw} needs ${n} input${n>1?'s':''}${i?`, but only got ${i}`:''}.`,line); a.push(expr()); }
+    return a;
+  }
+  function statement(){
+    const t=next();
+    if(t.k!=='word'){
+      if(t.k===']') throw new LogoError('There is an extra ] here.',t.line);
+      if(t.k==='num') throw new LogoError(`I don't know what to do with ${t.v}. Did a command get too many numbers?`,t.line);
+      if(t.k==='bad') throw new LogoError(`I can't read ${show(t)}.${/^[0-9]/.test(t.v)?' Did you forget a space?':''}`,t.line);
+      throw new LogoError(`I don't know what to do with ${show(t)}.`,t.line);
+    }
+    const raw=t.v, w=raw.toLowerCase(), line=t.line;
+    switch(w){
+      case 'repeat': { const n=expr(); return {t:'repeat',n,body:block('repeat',line),line}; }
+      case 'forever': return {t:'forever',body:block('forever',line),line};
+      case 'if': { const c=expr(); const a=block('if',line); const b=peek().k==='['?block('if',line):null; return {t:'if',c,a,b,line}; }
+      case 'ifelse': { const c=expr(); const a=block('ifelse',line); const b=block('ifelse',line); return {t:'if',c,a,b,line,who:'ifelse'}; }
+      case 'while': { const c=expr(); return {t:'while',c,body:block('while',line),line}; }
+      case 'for': { const v=next(); if(v.k!=='str'&&v.k!=='word') throw new LogoError('for needs a name for its counter, like: for "i 1 10 [ ... ]',line);
+        const from=expr(), to=expr(); const step=peek().k!=='['?expr():null; return {t:'for',name:v.v.toLowerCase(),from,to,step,body:block('for',line),line}; }
+      case 'make': { const v=next(); if(v.k!=='str') throw new LogoError(v.k==='var'?`Write make "${v.v} with a quote mark, not a colon.`:'make needs a box name with a quote mark, like: make "size 50',line);
+        return {t:'make',name:v.v.toLowerCase(),e:args(1,'make',line)[0],line}; }
+      case 'output': case 'op': return {t:'output',e:args(1,raw,line)[0],line};
+      case 'stop': return {t:'stop',line};
+      case 'to': throw new LogoError('"to" can only start a new action at the top level, not inside brackets or another action.',line);
+      case 'end': throw new LogoError('"end" here has no matching "to".',line);
+    }
+    const c=canon(w);
+    if(CMDS[c]) return {t:'cmd',name:c,raw,args:args(CMDS[c].n,raw,line),line};
+    if(procs[w]) return {t:'proc',name:w,args:args(procs[w].params.length,raw,line),line};
+    if(REPS[c]) throw new LogoError(`"${raw}" gives back a value, but you didn't say what to do with it. Try print ${raw}.`,line);
+    throw new LogoError(`I don't know how to "${raw}".${suggest(w,procs)}`,line);
+  }
+  const CMP=new Set(['<','>','<=','>=','=','<>','!=']);
+  function expr(){ let a=add(); while(peek().k==='op'&&CMP.has(peek().v)){ const o=next(); a={t:'bin',op:o.v,a,b:add(),line:o.line}; } return a; }
+  function add(){ let a=mul(); while(peek().k==='op'&&(peek().v==='+'||peek().v==='-')){ const o=next(); a={t:'bin',op:o.v,a,b:mul(),line:o.line}; } return a; }
+  function mul(){ let a=unary(); while(peek().k==='op'&&'*/%'.includes(peek().v)){ const o=next(); a={t:'bin',op:o.v,a,b:unary(),line:o.line}; } return a; }
+  function unary(){ const t=peek(); if(t.k==='neg'||(t.k==='op'&&t.v==='-')){ next(); return {t:'neg',a:unary(),line:t.line}; } return primary(); }
+  function primary(){
+    const t=next();
+    switch(t.k){
+      case 'num': return {t:'lit',v:t.v};
+      case 'str': return {t:'lit',v:t.v};
+      case 'var': return {t:'var',name:t.v,line:t.line};
+      case '(': { const e=expr(); const c=next(); if(c.k!==')') throw new LogoError('This ( is missing its ).',t.line); return e; }
+      case '[': { let depth=1,end; for(;;){ const u=next(); if(u.k==='eof') throw new LogoError('This [ is never closed with ].',t.line); if(u.k==='[') depth++; if(u.k===']'&&--depth===0){ end=u.pos; break; } }
+        return {t:'lit',v:src.slice(t.pos+1,end).replace(/\s+/g,' ').trim()}; }
+      case 'word': {
+        const w=t.v.toLowerCase();
+        if(w==='true'||w==='false') return {t:'lit',v:w==='true'};
+        const c=canon(w);
+        if(REPS[c]) return {t:'rep',name:c,raw:t.v,args:args(REPS[c].n,t.v,t.line),line:t.line};
+        if(procs[w]) return {t:'pcall',name:w,args:args(procs[w].params.length,t.v,t.line),line:t.line};
+        if(CMDS[c]||CONTROL.has(w)) throw new LogoError(`"${t.v}" is a command, so it can't be used as a value here.`,t.line);
+        throw new LogoError(`I don't know "${t.v}". If it's a box, write :${t.v}.${suggest(w,procs)}`,t.line);
+      }
+      case 'eof': throw new LogoError('The program ended while I was still waiting for a value.',t.line);
+      case 'bad': throw new LogoError(`I can't read ${show(t)}.${/^[0-9]/.test(t.v)?' Did you forget a space?':''}`,t.line);
+      default: throw new LogoError(`I expected a value but found ${show(t)}.`,t.line);
+    }
+  }
+  const main=[];
+  while(peek().k!=='eof'){
+    const t=peek();
+    if(isWord(t,'to')){
+      next(); const nm=next(); const proc=procs[nm.v.toLowerCase()];
+      while(peek().k==='var'&&peek().line===nm.line) next();
+      const body=[];
+      while(!isWord(peek(),'end')){ if(peek().k==='eof') throw new LogoError(`The action "${nm.v}" needs an "end".`,t.line); body.push(statement()); }
+      next(); proc.body=body; continue;
+    }
+    main.push(statement());
+  }
+  return {main,procs};
+}
+
+/* ---------- evaluator ---------- */
+let procs={}, globals=new Map(), depth=0;
+function lookup(env,name,line){
+  if(env.locals&&env.locals.has(name)) return env.locals.get(name);
+  if(globals.has(name)) return globals.get(name);
+  throw new LogoError(`There's no box called :${name} yet. Make one first, like: make "${name} 0`,line);
+}
+function setVar(env,name,v){ if(env.locals&&env.locals.has(name)) env.locals.set(name,v); else globals.set(name,v); }
+async function evalArgs(list,env){ const a=[]; for(const x of list) a.push(await ev(x,env)); return a; }
+async function ev(e,env){
+  switch(e.t){
+    case 'lit': return e.v;
+    case 'var': return lookup(env,e.name,e.line);
+    case 'neg': return -N(await ev(e.a,env),e.line,'-');
+    case 'bin': { const a=await ev(e.a,env), b=await ev(e.b,env); return binop(e.op,a,b,e.line); }
+    case 'rep': return REPS[e.name].f(await evalArgs(e.args,env),e.line,e.raw);
+    case 'pcall': { const v=await callProc(e.name,await evalArgs(e.args,env),e.line); if(v===undefined) throw new LogoError(`"${procs[e.name].name}" didn't send back a value. Use output inside it.`,e.line); return v; }
+  }
+}
+async function callProc(name,args,line){
+  const p=procs[name];
+  if(depth>1500) throw new LogoError(`"${p.name}" keeps calling itself without stopping. Add an if ... [ stop ].`,line);
+  const locals=new Map(); p.params.forEach((n,i)=>locals.set(n,args[i]));
+  depth++;
+  try{ await runBlock(p.body,{locals}); return undefined; }
+  catch(x){ if(x===STOP) return undefined; if(x instanceof Output) return x.v; throw x; }
+  finally{ depth--; }
+}
+async function runBlock(list,env){ for(const s of list) await exec(s,env); }
+async function loop(env,body,each){ repStack.push(0); try{ await each(); } finally{ repStack.pop(); } }
+async function exec(s,env){
+  if(aborted) throw ABORT;
+  switch(s.t){
+    case 'cmd': return CMDS[s.name].f(await evalArgs(s.args,env),s.line,s.raw);
+    case 'proc': await callProc(s.name,await evalArgs(s.args,env),s.line); return;
+    case 'repeat': {
+      const n=Math.round(N(await ev(s.n,env),s.line,'repeat'));
+      repStack.push(0);
+      try{ for(let i=1;i<=n;i++){ repStack[repStack.length-1]=i; await runBlock(s.body,env); await loopTick(); } } finally{ repStack.pop(); }
+      return;
+    }
+    case 'forever': {
+      repStack.push(0);
+      try{ for(let i=1;;i++){ repStack[repStack.length-1]=i; await runBlock(s.body,env); await loopTick(); } } finally{ repStack.pop(); }
+    }
+    case 'while': { while(truthy(await ev(s.c,env),s.line,'while')){ await runBlock(s.body,env); await loopTick(); } return; }
+    case 'for': {
+      const from=N(await ev(s.from,env),s.line,'for'), to=N(await ev(s.to,env),s.line,'for');
+      const step=s.step?N(await ev(s.step,env),s.line,'for'):(to>=from?1:-1);
+      if(step===0) throw new LogoError("for can't count by a step of 0.",s.line);
+      for(let i=0;;i++){ const v=r6(from+i*step); if(step>0?v>to+1e-9:v<to-1e-9) break; setVar(env,s.name,v); await runBlock(s.body,env); await loopTick(); }
+      return;
+    }
+    case 'if': { if(truthy(await ev(s.c,env),s.line,s.who||'if')) await runBlock(s.a,env); else if(s.b) await runBlock(s.b,env); return; }
+    case 'make': setVar(env,s.name,await ev(s.e,env)); return;
+    case 'output': throw new Output(await ev(s.e,env));
+    case 'stop': throw STOP;
+  }
+}
+
+/* ---------- editor ---------- */
+const code=document.getElementById('code'), hl=document.getElementById('hl'), gutter=document.getElementById('gutter'), errline=document.getElementById('errline');
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const HRE=/(;[^\n]*|\/\/[^\n]*|#[^\n]*)|(:[A-Za-z_][\w.?!]*)|("[^\s\[\]()]*)|(\d*\.?\d+)|([A-Za-z_][\w.?!]*)|([\[\]])/g;
+let errLineNo=0;
+function render(){
+  const src=code.value;
+  const user=new Set([...src.matchAll(/\bto\s+([A-Za-z_][\w.?!]*)/gi)].map(m=>m[1].toLowerCase()));
+  let out='',last=0;
+  for(const m of src.matchAll(HRE)){
+    out+=esc(src.slice(last,m.index)); last=m.index+m[0].length;
+    let cls;
+    if(m[1]) cls='com'; else if(m[2]) cls='var'; else if(m[3]) cls='str'; else if(m[4]) cls='num'; else if(m[6]) cls='br';
+    else { const w=m[5].toLowerCase(), c=canon(w); cls=CONTROL.has(w)?'ctl':(CMDS[c]||REPS[c])?'cmd':user.has(w)?'proc':''; }
+    out+=cls?`<span class="t-${cls}">${esc(m[0])}</span>`:esc(m[0]);
+  }
+  hl.innerHTML=out+esc(src.slice(last))+'\n ';
+  const lines=src.split('\n').length;
+  let g=''; for(let i=1;i<=lines;i++) g+=`<div${i===errLineNo?' class="bad"':''}>${i}</div>`;
+  gutter.innerHTML=g+'<div></div>';
+  syncScroll();
+}
+function lineH(){ return parseFloat(getComputedStyle(code).lineHeight)||22; }
+function syncScroll(){
+  hl.scrollTop=code.scrollTop; hl.scrollLeft=code.scrollLeft; gutter.scrollTop=code.scrollTop;
+  if(errLineNo){ errline.hidden=false; errline.style.height=lineH()+'px'; errline.style.top=(14+(errLineNo-1)*lineH()-code.scrollTop)+'px'; } else errline.hidden=true;
+}
+function setErr(n){ errLineNo=n||0; render(); }
+const KEY='turtle-script-draft';
+let saveT;
+code.addEventListener('input',()=>{ if(errLineNo) errLineNo=0; render(); clearTimeout(saveT); saveT=setTimeout(()=>{ try{ localStorage.setItem(KEY,code.value); }catch(_){} },300); });
+code.addEventListener('scroll',syncScroll);
+function insertText(t){ code.focus(); let ok=false; try{ ok=document.execCommand('insertText',false,t); }catch(_){} if(!ok){ code.setRangeText(t,code.selectionStart,code.selectionEnd,'end'); code.dispatchEvent(new Event('input')); } }
+code.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); run(); return; }
+  if(e.key==='Tab'&&!e.shiftKey){ e.preventDefault(); insertText('  '); return; }
+  if(e.key==='Enter'&&!e.shiftKey&&!e.altKey){
+    const v=code.value, s=code.selectionStart, ls=v.lastIndexOf('\n',s-1)+1, cur=v.slice(ls,s);
+    let ind=cur.match(/^\s*/)[0]; if(/\[\s*$/.test(cur)) ind+='  ';
+    e.preventDefault(); insertText('\n'+ind);
+  }
+  if(e.key===']'){ const v=code.value, s=code.selectionStart, ls=v.lastIndexOf('\n',s-1)+1; if(/^\s{2,}$/.test(v.slice(ls,s))&&s===code.selectionEnd){ e.preventDefault(); code.setSelectionRange(s-2,s); insertText(']'); } }
+});
+
+/* ---------- running ---------- */
+const runBtn=document.getElementById('run'), stopBtn=document.getElementById('stop');
+let running=null;
+function errorOut(e){
+  if(e instanceof LogoError){ log(`Line ${e.line}: ${e.message}`,'err'); setErr(e.line); }
+  else if(e instanceof RangeError){ log('That program went too deep. Check for an action that keeps calling itself.','err'); }
+  else { log('Something went wrong: '+(e&&e.message||e),'err'); console.error(e); }
+}
+async function run(opts={}){
+  if(running){ aborted=true; await running; }
+  consoleEl.textContent=''; setErr(0);
+  let prog;
+  try{ prog=parse(code.value); }catch(e){ errorOut(e); return; }
+  procs=prog.procs; globals=new Map(); repStack=[]; depth=0; aborted=false; ops=0; budget=performance.now();
+  forceInstant=!!opts.instant;
+  runBtn.textContent='Restart'; stopBtn.disabled=false;
+  const t0=performance.now();
+  running=(async()=>{
+    try{ await runBlock(prog.main,{locals:null}); if(!opts.quiet) log(`Done in ${((performance.now()-t0)/1000).toFixed(1)} s.`,'ok'); }
+    catch(e){ if(e===ABORT) log('Stopped.','hint'); else if(e===STOP) log('Stopped by stop.','hint'); else if(e instanceof Output) errorOut(new LogoError('output only works inside an action made with to … end.',0)); else errorOut(e); }
+    finally{ forceInstant=false; drawTurtle(); showStatus(); runBtn.innerHTML='Run<kbd>⌘↵</kbd>'; stopBtn.disabled=true; running=null; }
+  })();
+  return running;
+}
+runBtn.addEventListener('click',()=>run());
+stopBtn.addEventListener('click',()=>{ aborted=true; });
+document.getElementById('cleanBtn').addEventListener('click',async()=>{ if(running){ aborted=true; await running; } resetTurtle(); cleanCanvas('#ffffff'); drawTurtle(); showStatus(); });
+const speedEl=document.getElementById('speed'), speedName=document.getElementById('speedName');
+function setSpeed(){ speed=+speedEl.value; speedName.textContent=SPEEDS[speed].name; try{ localStorage.setItem(KEY+'-speed',speed); }catch(_){} }
+speedEl.addEventListener('input',setSpeed);
+const exSel=document.getElementById('examples');
+exSel.innerHTML='<option value="">Examples…</option>'+EXAMPLES.map((e,i)=>`<option value="${i}">${e[0]}</option>`).join('');
+exSel.addEventListener('change',()=>{ const i=exSel.value; if(i==='') return; code.focus(); code.select(); insertText(EXAMPLES[i][1]); code.setSelectionRange(0,0); code.scrollTop=0; exSel.value=''; run(); });
+if(navigator.platform&&!/Mac|iP/.test(navigator.platform)) for(const k of document.querySelectorAll('kbd')) k.textContent='Ctrl↵';
+
+/* ---------- reference ---------- */
+const REF=[
+ ['Move',[['forward 100','fd · steps ahead'],['back 100','bk'],['right 90','rt · degrees'],['left 90','lt'],['arc 180 60','turn while moving: angle, radius'],['setxy 0 0','jump to x y (draws if pen down)'],['setheading 0','seth · 0 up, 90 right'],['home','back to the middle'],['clean','wipe the canvas, reset turtle']]],
+ ['Pen',[['penup','pu'],['pendown','pd'],['setpensize 4','line width'],['setcolor 35','0 – 100 around the wheel'],['setshade 50','0 black · 50 pure · 100 white'],['fillscreen 70 20','background: color, shade'],['startfill','… draw a shape, then'],['endfill','fill it in'],['label [Hello]','write text'],['setfontsize 30',''],['hideturtle','ht · showturtle st']]],
+ ['Flow',[['repeat 4 [ ]','repcount = 1, 2, 3 …'],['forever [ ]','until you press Stop'],['if :x > 5 [ ]','add a second [ ] for else'],['ifelse :x > 5 [ ] [ ]',''],['while :x < 10 [ ]',''],['for "i 1 10 [ ]','counts with :i (optional step)'],['wait 0.5','seconds'],['stop','leave the action or program']]],
+ ['Actions and boxes',[['to square :size\n  repeat 4 [ fd :size rt 90 ]\nend\n','define an action with inputs'],['output :n * 2','send a value back'],['make "size 50','put a value in a box'],[':size','read the box'],['print :size','show in the console'],['word [Score: ] :n','join text']]],
+ ['Numbers',[['random 0 100','whole number in range'],['+ - * / %','% is remainder'],['sqrt 2',''],['sin 30','also cos tan atan, in degrees'],['round 2.5','also int abs'],['pow 2 8','also min max'],['pi',''],['xcor','also ycor heading'],['color','also shade pensize'],['mousex','also mousey mousedown'],['and true false','also or not, = <> < > <= >=']]],
+];
+const groupsEl=document.getElementById('groups');
+groupsEl.innerHTML=REF.map(([g,items])=>`<div class="group"><h3>${g}</h3><ul>${items.map(([c,n])=>`<li><button class="chip" data-ins="${esc(c).replace(/"/g,'&quot;')}">${esc(c.split('\n')[0])}${c.includes('\n')?' …':''}</button>${n?`<span>${esc(n)}</span>`:''}</li>`).join('')}</ul></div>`).join('')
+ + `<div class="group"><h3>Colors</h3><div class="wheel" id="wheel"></div><div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><ul style="margin-top:10px;grid-template-columns:repeat(2,minmax(0,1fr))">${Object.entries(COLORS).map(([k,v])=>`<li><button class="chip" data-ins="${k}"><span class="sw" style="background:${rgbFor(v,50)}"></span>${k}</button><span>${v}</span></li>`).join('')}</ul></div>`;
+const stops=[]; for(let c=0;c<=100;c+=5) stops.push(`${rgbFor(c===100?99.99:c,50)} ${c}%`);
+document.getElementById('wheel').style.background=`linear-gradient(90deg,${stops.join(',')})`;
+groupsEl.addEventListener('click',e=>{ const b=e.target.closest('[data-ins]'); if(!b) return; const t=b.dataset.ins; const before=code.value.slice(0,code.selectionStart); insertText((before&&!/\s$/.test(before)?' ':'')+t); });
+
+/* ---------- start ---------- */
+resetTurtle(); cleanCanvas('#ffffff');
+let saved=null; try{ saved=localStorage.getItem(KEY); const s=+localStorage.getItem(KEY+'-speed'); if(s>=1&&s<=5) speedEl.value=s; }catch(_){}
+setSpeed();
+code.value=saved&&saved.trim()?saved:EXAMPLES[0][1];
+render(); drawTurtle(); showStatus();
+log('Press Run, or pick an example. Errors show up here with their line number.','hint');
+if(!/\bforever\b/i.test(code.value)) run({instant:true,quiet:true}).then(()=>{ if(!consoleEl.querySelector('.err')){ consoleEl.textContent=''; log('Press Run, or pick an example. Errors show up here with their line number.','hint'); } });
+}
+</script>
+</body>
+</html>
