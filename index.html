@@ -87,6 +87,29 @@ kbd{font:500 11px var(--mono);opacity:.75;margin-left:6px}
 .ticks{display:flex;justify-content:space-between;font:11.5px var(--mono);color:var(--muted)}
 .foot{color:var(--muted);font-size:12.5px;margin:0}
 .foot a{color:var(--accent)}
+.filebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.filebar input[type=text]{font:600 15px var(--display);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 12px;flex:1 1 150px;max-width:260px;min-width:0}
+.filebar input[type=text]:hover{border-color:var(--accent)}
+.dirty{width:9px;height:9px;border-radius:50%;background:var(--syNum);flex:none}
+button.save{border-color:var(--accent);color:var(--accent);font-weight:600}
+button.ghost{background:transparent;border-color:transparent;color:var(--muted);padding:0 10px}
+button.ghost:hover{color:var(--ink);border-color:var(--line);background:var(--panel)}
+.sep{width:1px;height:22px;background:var(--line)}
+.count{font:500 12px var(--mono);color:var(--muted);margin-left:6px}
+.menuwrap{position:relative}
+.menu{position:absolute;top:calc(100% + 6px);left:0;z-index:20;width:min(340px,calc(100vw - 32px));max-height:340px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 36px -14px rgba(0,0,0,.4);padding:6px;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+.mi{display:flex;gap:4px;align-items:center;min-width:0}
+.mopen{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:10px;border-color:transparent;background:transparent;text-align:left}
+.mopen b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.mopen span{color:var(--muted);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
+.mopen:hover{background:var(--panel2);border-color:transparent}
+.mdel{border-color:transparent;background:transparent;color:var(--muted);font-size:13px;padding:0 10px;flex:none}
+.mdel:hover{color:var(--err);border-color:transparent}
+.mdel.arm{color:var(--err);border-color:var(--err)}
+.empty{margin:10px 12px;color:var(--muted);font-size:13.5px}
+.status .spacer{flex:1}
+.status button{min-height:32px;font:500 12.5px var(--body)}
+.drop .editor{outline:2px dashed var(--accent);outline-offset:3px}
 @media (max-width:900px){
   .work{grid-template-columns:minmax(0,1fr)}
   .stpane{order:-1}
@@ -119,6 +142,21 @@ kbd{font:500 11px var(--mono);opacity:.75;margin-left:6px}
 
   <main class="work">
     <section class="edpane" aria-label="Code">
+      <div class="filebar">
+        <input id="pname" type="text" value="Untitled" maxlength="60" aria-label="Program name" spellcheck="false">
+        <span id="dirty" class="dirty" title="Not saved yet" hidden></span>
+        <button id="saveBtn" class="save" title="Save in this browser (Ctrl or Cmd + S)">Save</button>
+        <div class="menuwrap">
+          <button id="openBtn" aria-haspopup="true" aria-expanded="false">My programs<span id="pcount" class="count"></span></button>
+          <div class="menu" id="menu" hidden></div>
+        </div>
+        <span class="sep" aria-hidden="true"></span>
+        <button id="newBtn" class="ghost" title="Start a new, empty program">New</button>
+        <button id="dlBtn" class="ghost" title="Download this program as a .txt file">Download</button>
+        <button id="upBtn" class="ghost" title="Open a .txt program file from your computer">Open file</button>
+        <input type="file" id="fileIn" accept=".txt,.turtle,.logo,text/plain" hidden>
+        <button id="shareBtn" class="ghost" title="Copy a link that contains this program">Copy link</button>
+      </div>
       <div class="editor">
         <div class="gutter" id="gutter"></div>
         <div class="code">
@@ -131,7 +169,7 @@ kbd{font:500 11px var(--mono);opacity:.75;margin-left:6px}
     </section>
     <section class="stpane" aria-label="Canvas">
       <div class="stage" id="stage"><canvas id="art"></canvas><canvas id="over"></canvas></div>
-      <div class="status"><span id="coords">mouse x 0 · y 0</span><span id="tstate"></span></div>
+      <div class="status"><span id="coords">mouse x 0 · y 0</span><span id="tstate"></span><span class="spacer"></span><button id="picBtn" class="ghost" title="Download the drawing as a PNG image">Save picture</button></div>
     </section>
   </main>
 
@@ -688,7 +726,7 @@ function syncScroll(){
 function setErr(n){ errLineNo=n||0; render(); }
 const KEY='turtle-script-draft';
 let saveT;
-code.addEventListener('input',()=>{ if(errLineNo) errLineNo=0; render(); clearTimeout(saveT); saveT=setTimeout(()=>{ try{ localStorage.setItem(KEY,code.value); }catch(_){} },300); });
+code.addEventListener('input',()=>{ if(errLineNo) errLineNo=0; render(); markDirty(); clearTimeout(saveT); saveT=setTimeout(()=>{ try{ localStorage.setItem(KEY,code.value); }catch(_){} },300); });
 code.addEventListener('scroll',syncScroll);
 function insertText(t){ code.focus(); let ok=false; try{ ok=document.execCommand('insertText',false,t); }catch(_){} if(!ok){ code.setRangeText(t,code.selectionStart,code.selectionEnd,'end'); code.dispatchEvent(new Event('input')); } }
 code.addEventListener('keydown',e=>{
@@ -734,7 +772,121 @@ function setSpeed(){ speed=+speedEl.value; speedName.textContent=SPEEDS[speed].n
 speedEl.addEventListener('input',setSpeed);
 const exSel=document.getElementById('examples');
 exSel.innerHTML='<option value="">Examples…</option>'+EXAMPLES.map((e,i)=>`<option value="${i}">${e[0]}</option>`).join('');
-exSel.addEventListener('change',()=>{ const i=exSel.value; if(i==='') return; code.focus(); code.select(); insertText(EXAMPLES[i][1]); code.setSelectionRange(0,0); code.scrollTop=0; exSel.value=''; run(); });
+exSel.addEventListener('change',()=>{ const i=exSel.value; if(i==='') return; exSel.value=''; loadProgram(EXAMPLES[i][0],EXAMPLES[i][1],false); });
+
+/* ---------- saving ---------- */
+const PKEY='turtle-script-programs', NKEY='turtle-script-name';
+const pname=document.getElementById('pname'), dirtyEl=document.getElementById('dirty'), saveBtn=document.getElementById('saveBtn');
+const openBtn=document.getElementById('openBtn'), menu=document.getElementById('menu'), pcount=document.getElementById('pcount');
+const fileIn=document.getElementById('fileIn');
+const attr=s=>esc(String(s)).replace(/"/g,'&quot;');
+let progs={}; try{ progs=JSON.parse(localStorage.getItem(PKEY))||{}; }catch(_){ progs={}; }
+let lastOpened=null;
+function storeProgs(){ try{ localStorage.setItem(PKEY,JSON.stringify(progs)); return true; }catch(_){ return false; } }
+const curName=()=>pname.value.trim().replace(/\s+/g,' ')||'Untitled';
+function persistName(){ try{ localStorage.setItem(NKEY,pname.value); }catch(_){} }
+function markDirty(){
+  const p=progs[curName()], clean=!!p&&p.code===code.value;
+  dirtyEl.hidden=clean; delete saveBtn.dataset.confirm;
+  saveBtn.textContent=clean?'Saved':'Save';
+}
+function refreshCount(){ const n=Object.keys(progs).length; pcount.textContent=n?String(n):''; }
+function save(){
+  const n=curName(), existing=progs[n];
+  if(existing&&n!==lastOpened&&existing.code!==code.value&&saveBtn.dataset.confirm!==n){
+    saveBtn.dataset.confirm=n; saveBtn.textContent='Replace?';
+    log(`You already have a program called "${n}". Press Replace? to overwrite it, or change the name first.`,'hint'); return;
+  }
+  pname.value=n; progs[n]={code:code.value,updated:Date.now()};
+  if(!storeProgs()){ delete progs[n]; log("This browser won't let the page store anything, so the program wasn't saved. Use Download instead.",'err'); return; }
+  lastOpened=n; persistName(); markDirty(); refreshCount();
+  log(`Saved "${n}" in this browser.`,'ok');
+}
+function loadProgram(name,text,remember){
+  code.focus(); code.select(); insertText(text);
+  code.setSelectionRange(0,0); code.scrollTop=0; code.scrollLeft=0;
+  pname.value=name; lastOpened=remember?name:null; persistName(); markDirty();
+  try{ localStorage.setItem(KEY,code.value); }catch(_){}
+  run();
+}
+const when=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+function renderMenu(){
+  const items=Object.entries(progs).sort((a,b)=>b[1].updated-a[1].updated);
+  menu.innerHTML=items.length
+    ? items.map(([n,p])=>`<div class="mi"><button class="mopen" data-open="${attr(n)}"><b>${esc(n)}</b><span>${esc(when(p.updated))}</span></button><button class="mdel" data-del="${attr(n)}" aria-label="Delete ${attr(n)}">Delete</button></div>`).join('')
+    : '<p class="empty">Nothing saved yet. Give your program a name and press Save. Saved programs stay in this browser.</p>';
+}
+function setMenu(open){ menu.hidden=!open; openBtn.setAttribute('aria-expanded',String(open)); if(open) renderMenu(); }
+openBtn.addEventListener('click',e=>{ e.stopPropagation(); setMenu(menu.hidden); });
+menu.addEventListener('click',e=>{
+  e.stopPropagation();
+  const o=e.target.closest('[data-open]'), d=e.target.closest('[data-del]');
+  if(o){ const n=o.dataset.open; setMenu(false); loadProgram(n,progs[n].code,true); log(`Opened "${n}". Ctrl/Cmd+Z brings back what was in the editor.`,'hint'); }
+  else if(d){
+    const n=d.dataset.del;
+    if(!d.classList.contains('arm')){ for(const b of menu.querySelectorAll('.arm')){ b.classList.remove('arm'); b.textContent='Delete'; } d.classList.add('arm'); d.textContent='Delete for good'; return; }
+    delete progs[n]; storeProgs(); if(lastOpened===n) lastOpened=null; renderMenu(); refreshCount(); markDirty(); log(`Deleted "${n}".`,'hint');
+  }
+});
+document.addEventListener('click',()=>{ if(!menu.hidden) setMenu(false); });
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!menu.hidden){ setMenu(false); openBtn.focus(); }
+  if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='s'){ e.preventDefault(); save(); }
+});
+saveBtn.addEventListener('click',save);
+pname.addEventListener('input',()=>{ persistName(); markDirty(); });
+pname.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); save(); } });
+document.getElementById('newBtn').addEventListener('click',()=>{ loadProgram('Untitled','clean\n\n',false); code.setSelectionRange(7,7); log('New program. Ctrl/Cmd+Z brings back what was in the editor.','hint'); });
+
+/* files */
+const fileBase=n=>n.replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'turtle-program';
+function giveFile(blob,filename){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+document.getElementById('dlBtn').addEventListener('click',()=>{ giveFile(new Blob([code.value],{type:'text/plain'}),fileBase(curName())+'.txt'); log(`Downloaded ${fileBase(curName())}.txt.`,'ok'); });
+document.getElementById('picBtn').addEventListener('click',()=>{ art.toBlob(b=>{ if(b){ giveFile(b,fileBase(curName())+'.png'); log(`Downloaded ${fileBase(curName())}.png.`,'ok'); } },'image/png'); });
+document.getElementById('upBtn').addEventListener('click',()=>fileIn.click());
+async function openFile(f){
+  if(!f) return;
+  if(f.size>1e6){ log(`"${f.name}" is too big to be a program (over 1 MB).`,'err'); return; }
+  const text=await f.text();
+  if(/\u0000/.test(text)){ log(`"${f.name}" isn't a text file.`,'err'); return; }
+  loadProgram(f.name.replace(/\.(txt|turtle|logo)$/i,'').slice(0,60)||'Untitled',text,false);
+  log(`Opened ${f.name}. Press Save to keep it in this browser.`,'hint');
+}
+fileIn.addEventListener('change',()=>{ openFile(fileIn.files[0]); fileIn.value=''; });
+const edpane=document.querySelector('.edpane');
+edpane.addEventListener('dragover',e=>{ if([...e.dataTransfer.types].includes('Files')){ e.preventDefault(); edpane.classList.add('drop'); } });
+edpane.addEventListener('dragleave',e=>{ if(!edpane.contains(e.relatedTarget)) edpane.classList.remove('drop'); });
+edpane.addEventListener('drop',e=>{ if(e.dataTransfer.files.length){ e.preventDefault(); edpane.classList.remove('drop'); openFile(e.dataTransfer.files[0]); } });
+
+/* share links: #p=<z|b><base64url of {n,c}> */
+function b64u(bytes){ let s=''; for(let i=0;i<bytes.length;i+=0x8000) s+=String.fromCharCode(...bytes.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function unb64u(s){ const bin=atob(s.replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(bin,c=>c.charCodeAt(0)); }
+async function pipe(bytes,stream){ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer()); }
+async function encodeProg(n,c){ const raw=new TextEncoder().encode(JSON.stringify({n,c})); if(window.CompressionStream){ try{ return 'z'+b64u(await pipe(raw,new CompressionStream('deflate-raw'))); }catch(_){} } return 'b'+b64u(raw); }
+async function decodeProg(s){ let bytes=unb64u(s.slice(1)); if(s[0]==='z') bytes=await pipe(bytes,new DecompressionStream('deflate-raw')); const o=JSON.parse(new TextDecoder().decode(bytes)); if(typeof o.c!=='string') throw new Error('no code'); return o; }
+document.getElementById('shareBtn').addEventListener('click',async()=>{
+  const url=location.origin+location.pathname+'#p='+await encodeProg(curName(),code.value);
+  try{ await navigator.clipboard.writeText(url); log('Copied a link to this program. Anyone who opens it gets their own copy.','ok'); }
+  catch(_){ log('Copy this link to share the program:','hint'); log(url); }
+});
+async function openShared(){
+  if(!location.hash.startsWith('#p=')) return false;
+  const s=location.hash.slice(3);
+  history.replaceState(null,'',location.pathname+location.search);
+  try{
+    const o=await decodeProg(s);
+    const draft=code.value; let kept=null;
+    if(draft.trim()&&draft!==o.c&&!Object.values(progs).some(p=>p.code===draft)){
+      let n='Kept draft', i=2; while(progs[n]) n=`Kept draft ${i++}`;
+      progs[n]={code:draft,updated:Date.now()}; storeProgs(); refreshCount(); kept=n;
+    }
+    loadProgram(String(o.n||'Shared program').slice(0,60),o.c,false);
+    log('Opened a shared program. Press Save to keep it in this browser.','hint');
+    if(kept) log(`Your unsaved work was kept in My programs as "${kept}".`,'hint');
+    return true;
+  }catch(_){ log("That link's program couldn't be read. It may have been cut off when it was copied.",'err'); return false; }
+}
+addEventListener('hashchange',openShared);
 if(navigator.platform&&!/Mac|iP/.test(navigator.platform)) for(const k of document.querySelectorAll('kbd')) k.textContent='Ctrl↵';
 
 /* ---------- reference ---------- */
@@ -757,9 +909,11 @@ resetTurtle(); cleanCanvas('#ffffff');
 let saved=null; try{ saved=localStorage.getItem(KEY); const s=+localStorage.getItem(KEY+'-speed'); if(s>=1&&s<=5) speedEl.value=s; }catch(_){}
 setSpeed();
 code.value=saved&&saved.trim()?saved:EXAMPLES[0][1];
-render(); drawTurtle(); showStatus();
+try{ const n=localStorage.getItem(NKEY); pname.value=n&&n.trim()?n:(saved&&saved.trim()?'Untitled':EXAMPLES[0][0]); }catch(_){ pname.value=EXAMPLES[0][0]; }
+if(progs[curName()]&&progs[curName()].code===code.value) lastOpened=curName();
+render(); drawTurtle(); showStatus(); markDirty(); refreshCount();
 log('Press Run, or pick an example. Errors show up here with their line number.','hint');
-if(!/\bforever\b/i.test(code.value)) run({instant:true,quiet:true}).then(()=>{ if(!consoleEl.querySelector('.err')){ consoleEl.textContent=''; log('Press Run, or pick an example. Errors show up here with their line number.','hint'); } });
+openShared().then(opened=>{ if(!opened&&!/\bforever\b/i.test(code.value)) run({instant:true,quiet:true}).then(()=>{ if(!consoleEl.querySelector('.err')){ consoleEl.textContent=''; log('Press Run, or pick an example. Errors show up here with their line number.','hint'); } }); });
 }
 </script>
 </body>
