@@ -86,6 +86,8 @@ kbd{font:500 11px var(--mono);opacity:.75;margin-left:6px}
 .chip{font:13px var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:3px 8px;min-height:0;color:var(--syCmd);cursor:pointer;white-space:nowrap}
 .chip:hover{border-color:var(--accent)}
 .group li span{color:var(--muted);font-size:12.5px}
+.group li span code{font:12.5px var(--mono);color:var(--syCmd);font-variant-ligatures:none}
+.chip{font-variant-ligatures:none}
 .wheel{height:16px;border-radius:6px;margin:4px 0 2px;border:1px solid var(--line)}
 .ticks{display:flex;justify-content:space-between;font:11.5px var(--mono);color:var(--muted)}
 .foot{color:var(--muted);font-size:12.5px;margin:0}
@@ -99,7 +101,6 @@ kbd{font:500 11px var(--mono);opacity:.75;margin-left:6px}
 button.save{border-color:var(--accent);color:var(--accent);font-weight:600;flex:none}
 button.more{flex:none;width:36px;padding:0;display:grid;place-items:center;color:var(--muted)}
 button.more[aria-expanded="true"]{color:var(--ink);border-color:var(--accent)}
-.keyhint{font:12px var(--mono);color:var(--muted);margin-left:auto;padding-right:4px;flex:none}
 .menuwrap{position:relative;flex:none}
 .menu{position:absolute;top:calc(100% + 6px);right:0;z-index:20;width:min(300px,calc(100vw - 32px));max-height:min(420px,70vh);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 36px -14px rgba(0,0,0,.4);padding:6px;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
 .mact{border-color:transparent;background:transparent;text-align:left;min-height:36px;font-weight:400}
@@ -127,7 +128,7 @@ button.more[aria-expanded="true"]{color:var(--ink);border-color:var(--accent)}
   .code pre,.code textarea{font-size:16px;line-height:24px}
   .gutter{font-size:13px;line-height:24px}.gutter div{height:24px}.errline{height:24px}
   .speed input{width:70px}
-  kbd,.keyhint{display:none}
+  kbd{display:none}
 }
 @media (prefers-reduced-motion: reduce){ *{transition:none!important} }
 </style>
@@ -170,7 +171,6 @@ button.more[aria-expanded="true"]{color:var(--ink);border-color:var(--accent)}
             <button class="mact" data-act="picture">Save picture</button>
           </div>
         </div>
-        <span class="keyhint" id="keyhint">⌘S</span>
         <input type="file" id="fileIn" accept=".txt,.turtle,.logo,text/plain" hidden>
       </div>
       <div class="edbody">
@@ -195,7 +195,7 @@ button.more[aria-expanded="true"]{color:var(--ink);border-color:var(--accent)}
     <p>Click any word to put it in your program. The canvas is 800 × 600 with 0 0 in the middle; y goes up, heading 0 points up and turns clockwise. Comments start with ; or //.</p>
     <div class="groups" id="groups"></div>
   </section>
-  <p class="foot">Inspired by <a href="https://www.playfulinvention.com/webturtleart/" target="_blank" rel="noopener">Web TurtleArt</a>. Your program is kept in this browser between visits.</p>
+  <p class="foot">TurtleArt was created by the <a href="https://www.playfulinvention.com/" target="_blank" rel="noopener">Playful Invention Company</a>. Turtle Script is a text-based take on it; try the original, block-based <a href="https://www.playfulinvention.com/webturtleart/" target="_blank" rel="noopener">Web TurtleArt</a>. Your programs are kept in this browser.</p>
 </div>
 
 <script>
@@ -872,7 +872,6 @@ menu.addEventListener('focusout',e=>{ if(!menu.hidden&&e.relatedTarget&&!menu.co
 saveBtn.addEventListener('click',save);
 pname.addEventListener('input',()=>{ persistName(); markDirty(); });
 pname.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); save(); } });
-if(navigator.platform&&!/Mac|iP/.test(navigator.platform)) document.getElementById('keyhint').textContent='Ctrl+S';
 
 /* files */
 const fileBase=n=>n.replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'turtle-program';
@@ -924,14 +923,14 @@ if(navigator.platform&&!/Mac|iP/.test(navigator.platform)) for(const k of docume
 
 /* ---------- reference ---------- */
 const REF=[
- ['Move',[['forward 100','fd · steps ahead'],['back 100','bk'],['right 90','rt · degrees'],['left 90','lt'],['arc 180 60','turn while moving: angle, radius'],['setxy 0 0','jump to x y (draws if pen down)'],['setheading 0','seth · 0 up, 90 right'],['home','back to the middle'],['clean','wipe the canvas, reset turtle']]],
- ['Pen',[['penup','pu'],['pendown','pd'],['setpensize 4','line width'],['setcolor 35','0 – 100 around the wheel'],['setshade 50','0 black · 50 pure · 100 white'],['fillscreen 70 20','background: color, shade'],['startfill','… draw a shape, then'],['endfill','fill it in'],['label [Hello]','write text'],['setfontsize 30',''],['hideturtle','ht · showturtle st']]],
- ['Flow',[['repeat 4 [ ]','repcount = 1, 2, 3 …'],['forever [ ]','until you press Stop'],['if :x > 5 [ ]','add a second [ ] for else'],['ifelse :x > 5 [ ] [ ]',''],['while :x < 10 [ ]',''],['for "i 1 10 [ ]','counts with :i (optional step)'],['wait 0.5','seconds'],['stop','leave the action or program']]],
+ ['Move',[['forward 100','short: `fd` · steps ahead'],['back 100','short: `bk`'],['right 90','short: `rt` · degrees'],['left 90','short: `lt`'],['arc 180 60','turn while moving: angle, radius'],['setxy 0 0','jump to x y (draws if pen down)'],['setheading 0','short: `seth` · 0 up, 90 right'],['home','back to the middle'],['clean','wipe the canvas, reset turtle']]],
+ ['Pen',[['penup','short: `pu`'],['pendown','short: `pd`'],['setpensize 4','line width'],['setcolor 35','0 – 100 around the wheel'],['setshade 50','0 black · 50 pure · 100 white'],['fillscreen 70 20','background: color, shade'],['startfill','… draw a shape, then'],['endfill','fill it in'],['label [Hello]','write text'],['setfontsize 30','text size'],['hideturtle','short: `ht` · show again with `showturtle`']]],
+ ['Flow',[['repeat 4 [ ]','`repcount` counts 1, 2, 3 …'],['forever [ ]','until you press Stop'],['if :x > 5 [ ]','add a second `[ ]` for otherwise'],['ifelse :x > 5 [ ] [ ]','one block or the other'],['while :x < 10 [ ]','repeat while true'],['for "i 1 10 [ ]','counts with `:i` (optional step)'],['wait 0.5','seconds'],['stop','leave the action or program']]],
  ['Actions and boxes',[['to square :size\n  repeat 4 [ fd :size rt 90 ]\nend\n','define an action with inputs'],['output :n * 2','send a value back'],['make "size 50','put a value in a box'],[':size','read the box'],['print :size','show in the console'],['word [Score: ] :n','join text']]],
- ['Numbers',[['random 0 100','whole number in range'],['+ - * / %','% is remainder'],['sqrt 2',''],['sin 30','also cos tan atan, in degrees'],['round 2.5','also int abs'],['pow 2 8','also min max'],['pi',''],['xcor','also ycor heading'],['color','also shade pensize'],['mousex','also mousey mousedown'],['and true false','also or not, = <> < > <= >=']]],
+ ['Numbers',[['random 0 100','whole number between the two'],['+ - * / %','`%` is the remainder'],['sqrt 2','square root'],['sin 30','also `cos` `tan` `atan`, in degrees'],['round 2.5','also `int` `abs`'],['pow 2 8','2 to the 8th · also `min` `max`'],['pi','3.14159…'],['xcor','also `ycor` `heading`'],['color','also `shade` `pensize`'],['mousex','also `mousey` `mousedown`'],[':x = 5','true or false · also `<` `>` `<=` `>=`'],[':x <> 5','not equal'],['and :a :b','true if both are · also `or` `not`']]],
 ];
 const groupsEl=document.getElementById('groups');
-groupsEl.innerHTML=REF.map(([g,items])=>`<div class="group"><h3>${g}</h3><ul>${items.map(([c,n])=>`<li><button class="chip" data-ins="${esc(c).replace(/"/g,'&quot;')}">${esc(c.split('\n')[0])}${c.includes('\n')?' …':''}</button>${n?`<span>${esc(n)}</span>`:''}</li>`).join('')}</ul></div>`).join('')
+groupsEl.innerHTML=REF.map(([g,items])=>`<div class="group"><h3>${g}</h3><ul>${items.map(([c,n])=>`<li><button class="chip" data-ins="${esc(c).replace(/"/g,'&quot;')}">${esc(c.split('\n')[0])}${c.includes('\n')?' …':''}</button>${n?`<span>${esc(n).replace(/`([^`]+)`/g,'<code>$1</code>')}</span>`:''}</li>`).join('')}</ul></div>`).join('')
  + `<div class="group"><h3>Colors</h3><div class="wheel" id="wheel"></div><div class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><ul style="margin-top:10px;grid-template-columns:repeat(2,minmax(0,1fr))">${Object.entries(COLORS).map(([k,v])=>`<li><button class="chip" data-ins="${k}"><span class="sw" style="background:${rgbFor(v,50)}"></span>${k}</button><span>${v}</span></li>`).join('')}</ul></div>`;
 const stops=[]; for(let c=0;c<=100;c+=5) stops.push(`${rgbFor(c===100?99.99:c,50)} ${c}%`);
 document.getElementById('wheel').style.background=`linear-gradient(90deg,${stops.join(',')})`;

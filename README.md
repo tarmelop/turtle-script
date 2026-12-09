@@ -11,3 +11,7 @@ repeat 36 [
   rt 10
 ]
 ```
+
+## Credits
+
+TurtleArt was created by the [Playful Invention Company](https://www.playfulinvention.com/). Turtle Script borrows its ideas and vocabulary (colors and shades from 0 to 100, actions, boxes) and turns the blocks into text. Try the original, block-based [Web TurtleArt](https://www.playfulinvention.com/webturtleart/).
