@@ -756,7 +756,9 @@ groupsEl.addEventListener('click',e=>{ const b=e.target.closest('[data-ins]'); i
 resetTurtle(); cleanCanvas('#ffffff');
 let saved=null; try{ saved=localStorage.getItem(KEY); const s=+localStorage.getItem(KEY+'-speed'); if(s>=1&&s<=5) speedEl.value=s; }catch(_){}
 setSpeed();
-code.value=saved&&saved.trim()?saved:EXAMPLES[0][1];
+// Reopen the last draft only if it has real work in it: something beyond comments and clean/home/show/hide words.
+const hasWork=src=>!!src&&src.replace(/(;|\/\/|#)[^\n]*/g,' ').replace(/\b(clean|clear|clearscreen|cs|home|showturtle|st|hideturtle|ht)\b/gi,' ').trim()!=='';
+code.value=hasWork(saved)?saved:EXAMPLES[0][1];
 render(); drawTurtle(); showStatus();
 log('Press Run, or pick an example. Errors show up here with their line number.','hint');
 if(!/\bforever\b/i.test(code.value)) run({instant:true,quiet:true}).then(()=>{ if(!consoleEl.querySelector('.err')){ consoleEl.textContent=''; log('Press Run, or pick an example. Errors show up here with their line number.','hint'); } });
